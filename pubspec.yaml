@@ -1,0 +1,50 @@
+name: neofit
+description: "NEOFIT - App de Gestión de Gimnasio Multiplataforma para Usuarios y Entrenadores"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.5.1
+
+  # Firebase Core & Services
+  firebase_core: ^3.1.0
+  firebase_auth: ^5.1.0
+  cloud_firestore: ^5.0.1
+  firebase_storage: ^12.0.1
+  firebase_messaging: ^15.0.1
+
+  # Charts & Visualizations
+  fl_chart: ^0.68.0
+
+  # Fonts & Styling
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.0
+  glassmorphism: ^3.0.0
+
+  # Utilities
+  intl: 0.20.3
+  uuid: ^4.4.0
+  shared_preferences: ^2.2.3
+  path_provider: ^2.1.3
+  image_picker: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/

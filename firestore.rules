@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user accesses their own document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Helper function to check if user is a trainer
+    function isTrainer() {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'trainer';
+    }
+
+    // User profiles collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isOwner(userId) || isTrainer();
+    }
+
+    // Routines collection
+    match /routines/{routineId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isTrainer());
+      allow create, update, delete: if isAuthenticated() && 
+        (request.resource.data.userId == request.auth.uid || isTrainer());
+    }
+
+    // Progress logs (body weight & measurements)
+    match /progress_logs/{logId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isTrainer());
+      allow create, update, delete: if isAuthenticated() && 
+        (request.resource.data.userId == request.auth.uid || isTrainer());
+    }
+
+    // Exercise load logs (weights lifted)
+    match /load_logs/{logId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isTrainer());
+      allow create, update, delete: if isAuthenticated() && 
+        (request.resource.data.userId == request.auth.uid || isTrainer());
+    }
+
+    // Classes / Sessions attended
+    match /classes/{classId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated() && 
+        (request.resource.data.userId == request.auth.uid || isTrainer());
+    }
+
+    // Motivational Notifications / Messages
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.recipientId == request.auth.uid || resource.data.recipientId == 'all' || isTrainer());
+      allow create: if isTrainer();
+      allow update, delete: if isTrainer();
+    }
+  }
+}
